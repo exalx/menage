@@ -1,0 +1,31 @@
+{% if registration and registration.status == 'VALIDATED' %}
+<span class="badge bg-success w-100 mt-1 py-1">Validé — {{ registration.points_awarded }} pts</span>
+
+{% elif registration and registration.status == 'PENDING' %}
+    {% if scheduled_task.status == 'OPEN' %}
+    <form id="unreg-form-{{ scheduled_task.id }}">
+        {% csrf_token %}
+        <button class="btn btn-warning btn-sm w-100 mt-1"
+                hx-post="{% url 'schedule:unregister' registration.id %}"
+                hx-target="#task-{{ scheduled_task.id }}"
+                hx-swap="outerHTML"
+                hx-include="#unreg-form-{{ scheduled_task.id }}">
+            Se désinscrire
+        </button>
+    </form>
+    {% else %}
+    <span class="badge bg-warning text-dark w-100 mt-1 py-1">En attente de validation</span>
+    {% endif %}
+
+{% elif scheduled_task.status == 'OPEN' %}
+<form id="reg-form-{{ scheduled_task.id }}">
+    {% csrf_token %}
+    <button class="btn btn-primary btn-sm w-100 mt-1"
+            hx-post="{% url 'schedule:register' scheduled_task.id %}"
+            hx-target="#task-{{ scheduled_task.id }}"
+            hx-swap="outerHTML"
+            hx-include="#reg-form-{{ scheduled_task.id }}">
+        S'inscrire
+    </button>
+</form>
+{% endif %}

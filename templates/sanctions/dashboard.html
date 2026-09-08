@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Amendes{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">Amendes</h4>
+    <div class="d-flex gap-2">
+        <a href="{% url 'sanctions:fine_create' %}" class="btn btn-primary btn-sm">Nouveau type</a>
+        <a href="{% url 'sanctions:apply_fine_bulk' %}" class="btn btn-danger btn-sm">Appliquer à un groupe</a>
+    </div>
+</div>
+
+<h6 class="mb-2">Types d'amendes</h6>
+{% if fines %}
+<div class="table-responsive mb-5">
+    <table class="table table-hover align-middle">
+        <thead class="table-dark">
+            <tr><th>Nom</th><th>Explication</th><th>Points</th><th>Montant €</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+            {% for fine in fines %}
+            <tr>
+                <td>{{ fine.name }}</td>
+                <td class="text-muted small">{{ fine.explanation|truncatechars:60 }}</td>
+                <td>{{ fine.recommended_points }}</td>
+                <td>{{ fine.recommended_money }}</td>
+                <td class="d-flex gap-1">
+                    <a href="{% url 'sanctions:fine_edit' fine.id %}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                    <form method="post" action="{% url 'sanctions:fine_delete' fine.id %}"
+                          onsubmit="return confirm('Supprimer ce type ?')">
+                        {% csrf_token %}
+                        <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info mb-5">Aucun type d'amende.</div>
+{% endif %}
+
+<h6 class="mb-2">Utilisateurs</h6>
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-dark">
+            <tr><th>Utilisateur</th><th>Points</th><th>Ratio</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>{{ u.get_full_name|default:u.username }}</td>
+                <td>{{ u.points }}</td>
+                <td>{{ u.ratio }}</td>
+                <td class="d-flex gap-1">
+                    <a href="{% url 'sanctions:apply_fine' u.id %}" class="btn btn-sm btn-danger">Amende</a>
+                    <a href="{% url 'sanctions:manual_adjust' u.id %}" class="btn btn-sm btn-warning">Ajuster</a>
+                    <a href="{% url 'sanctions:user_points' u.id %}" class="btn btn-sm btn-outline-secondary">Historique</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

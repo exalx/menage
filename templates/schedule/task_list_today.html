@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Aujourd'hui{% endblock %}
+{% block content %}
+<h4 class="mb-4">Tâches d'aujourd'hui</h4>
+{% if tasks %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-dark">
+            <tr><th>Tâche</th><th>Créneau</th><th>Pts</th><th>Inscrits</th><th>Actions admin</th></tr>
+        </thead>
+        <tbody>
+            {% for task in tasks %}
+            <tr id="task-{{ task.id }}">
+                <td>{{ task.task.name }}</td>
+                <td>{{ task.get_time_slot_display }}</td>
+                <td>{{ task.task.points_awarded }}</td>
+                <td>
+                    {% for reg in task.registrations.all %}
+                    <span class="badge {% if reg.status == 'VALIDATED' %}bg-success{% elif reg.status == 'CANCELLED' %}bg-secondary{% else %}bg-primary{% endif %} me-1">
+                        {{ reg.user.username }}
+                    </span>
+                    {% endfor %}
+                </td>
+                <td class="d-flex gap-1">
+                    <form method="post" action="{% url 'schedule:auto_validate_task' task.id %}">
+                        {% csrf_token %}
+                        <button class="btn btn-success btn-sm">✓ Valider tous</button>
+                    </form>
+                    <form method="post" action="{% url 'schedule:delete_task' task.id %}"
+                          onsubmit="return confirm('Supprimer ?')">
+                        {% csrf_token %}
+                        <button class="btn btn-danger btn-sm">× Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">Aucune tâche aujourd'hui.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Appliquer une amende à un groupe{% endblock %}
+{% block content %}
+<h4 class="mb-4">Appliquer une amende à un groupe</h4>
+<form method="post" class="col-12 col-md-7">
+    {% csrf_token %}
+    <div class="mb-3">
+        <label class="form-label fw-semibold">Type d'amende</label>
+        <select name="fine_id" class="form-select" required>
+            <option value="">-- Choisir --</option>
+            {% for fine in fines %}
+            <option value="{{ fine.id }}">{{ fine.name }} ({{ fine.recommended_points }} pts × ratio)</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label fw-semibold">Message pour les utilisateurs</label>
+        <textarea name="message" class="form-control" rows="3" required></textarea>
+    </div>
+    <div class="mb-3">
+        <label class="form-label fw-semibold">Utilisateurs concernés</label>
+        <input type="text" id="user-search" class="form-control form-control-sm mb-2"
+               placeholder="Filtrer par prénom ou username…" autocomplete="off">
+        <div class="border rounded p-2" id="user-list" style="max-height:18rem;overflow-y:auto">
+            {% for u in users %}
+            <div class="form-check user-row"
+                 data-name="{{ u.first_name|lower }} {{ u.last_name|lower }} {{ u.username|lower }}">
+                <input class="form-check-input" type="checkbox" name="user_ids" value="{{ u.id }}" id="u{{ u.id }}">
+                <label class="form-check-label" for="u{{ u.id }}">
+                    {{ u.get_full_name|default:u.username }} ({{ u.username }}) — {{ u.points }} pts
+                </label>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    <button type="submit" class="btn btn-danger"
+            onclick="return confirm('Appliquer cette amende à tous les utilisateurs sélectionnés ?')">
+        Appliquer
+    </button>
+    <a href="{% url 'sanctions:dashboard' %}" class="btn btn-secondary ms-2">Annuler</a>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('user-search').addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('.user-row').forEach(row => {
+        row.style.display = row.dataset.name.includes(q) ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}

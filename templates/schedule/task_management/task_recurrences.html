@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Récurrences — {{ task.name }}{% endblock %}
+{% block content %}
+
+<h4 class="mb-1">Récurrences — {{ task.name }}</h4>
+<p class="text-muted small mb-4">Les récurrences génèrent automatiquement les tâches planifiées chaque semaine.</p>
+
+{% if recurrences %}
+<div class="row">
+<div class="col-12 col-md-6">
+<table class="table table-sm table-hover mb-4">
+    <thead class="table-dark"><tr><th>Jour</th><th>Créneau</th><th></th></tr></thead>
+    <tbody>
+        {% for rec in recurrences %}
+        <tr>
+            <td>{% if rec.day_of_week == 0 %}Lundi
+                {% elif rec.day_of_week == 1 %}Mardi
+                {% elif rec.day_of_week == 2 %}Mercredi
+                {% elif rec.day_of_week == 3 %}Jeudi
+                {% elif rec.day_of_week == 4 %}Vendredi
+                {% elif rec.day_of_week == 5 %}Samedi
+                {% else %}Dimanche{% endif %}
+            </td>
+            <td>{{ rec.get_time_slot_display }}</td>
+            <td>
+                <form method="post" action="{% url 'schedule:recurrence_delete' rec.id %}">
+                    {% csrf_token %}
+                    <button class="btn btn-danger btn-sm">Supprimer</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+</div>
+{% else %}
+<div class="alert alert-info mb-4">Aucune récurrence.</div>
+{% endif %}
+
+<h6>Ajouter une récurrence</h6>
+<form method="post" class="col-12 col-md-4">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="mb-3">
+        <label class="form-label fw-semibold">{{ field.label }}</label>
+        {{ field }}
+    </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary">Ajouter</button>
+    <a href="{% url 'schedule:task_management' %}" class="btn btn-secondary ms-2">Retour</a>
+</form>
+
+{% endblock %}

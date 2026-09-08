@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Vacances{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">Périodes de vacances</h4>
+    <a href="{% url 'schedule:vacation_declare' %}" class="btn btn-primary btn-sm">Déclarer</a>
+</div>
+
+{% if weeks %}
+<div class="table-responsive" style="max-width:32rem">
+<table class="table table-hover">
+    <thead class="table-dark"><tr><th>Du</th><th>Au</th><th></th></tr></thead>
+    <tbody>
+        {% for week in weeks %}
+        <tr>
+            <td>{{ week.start_date|date:"d/m/Y" }}</td>
+            <td>{{ week.end_date|date:"d/m/Y" }}</td>
+            <td>
+                <form method="post" action="{% url 'schedule:vacation_remove' week.id %}">
+                    {% csrf_token %}
+                    <button class="btn btn-danger btn-sm">Supprimer</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<div class="alert alert-info">Aucune période de vacances.</div>
+{% endif %}
+
+{% endblock %}

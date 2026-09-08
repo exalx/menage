@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Calendrier — Semaine {{ week }}{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <a href="?semaine={{ prev_week }}" class="btn btn-outline-secondary btn-sm">&larr; Précédente</a>
+    <h5 class="mb-0">Semaine {{ week }} / {{ year }}</h5>
+    <a href="?semaine={{ next_week }}" class="btn btn-outline-secondary btn-sm">Suivante &rarr;</a>
+</div>
+
+<div class="table-responsive">
+<table class="table table-bordered align-top calendar-table">
+    <thead class="table-dark">
+        <tr>
+            {% for day in days %}
+            <th class="text-center {% if day.is_today %}table-primary text-dark{% endif %}" style="min-width:8rem">
+                <div>{{ day.name }}</div>
+                <small class="fw-normal">{{ day.date|date:"d/m" }}</small>
+            </th>
+            {% endfor %}
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            {% for day in days %}
+            <td class="p-1 {% if day.is_today %}table-light{% endif %}">
+                <div class="d-flex gap-1 h-100">
+
+                    {% if day.has_full %}
+                    <div class="{% if day.has_part %}w-50{% else %}w-100{% endif %} calendar-full-col">
+                        {% for task in day.full_tasks %}
+                        {% include 'schedule/partials/task_card.html' %}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% if day.has_part %}
+                    <div class="{% if day.has_full %}w-50{% else %}w-100{% endif %} d-flex flex-column gap-1">
+                        {% for row in day.part_rows %}
+                        <div class="flex-fill border-bottom pb-1">
+                            <div class="text-muted" style="font-size:.65rem;font-weight:600">{{ row.label }}</div>
+                            {% for task in row.tasks %}
+                            {% include 'schedule/partials/task_card.html' %}
+                            {% endfor %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% if not day.has_full and not day.has_part %}
+                    <div class="text-muted w-100 text-center" style="font-size:.7rem;padding-top:0.25rem">—</div>
+                    {% endif %}
+
+                </div>
+            </td>
+            {% endfor %}
+        </tr>
+    </tbody>
+</table>
+</div>
+
+{% endblock %}

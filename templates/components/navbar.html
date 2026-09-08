@@ -1,0 +1,63 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="{% url 'schedule:calendar' %}">Ménage</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-label="Menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            {% if user.is_authenticated %}
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 align-items-lg-center">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'calendar' %}active{% endif %}"
+                       href="{% url 'schedule:calendar' %}">Calendrier</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'next' %}active{% endif %}"
+                       href="{% url 'schedule:next' %}">Prochaines</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'not_full' %}active{% endif %}"
+                       href="{% url 'schedule:not_full' %}">Incomplètes</a>
+                </li>
+                {% if user.role == 'POLICEMAN' or user.role == 'RESPO' or user.is_superuser %}
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'today' %}active{% endif %}"
+                       href="{% url 'schedule:today' %}">Aujourd'hui</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'to_validate' %}active{% endif %}"
+                       href="{% url 'schedule:to_validate' %}">À valider</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'vacation_list' %}active{% endif %}"
+                       href="{% url 'schedule:vacation_list' %}">Vacances</a>
+                </li>
+                <li class="nav-item"><div class="vr bg-secondary mx-2 d-none d-lg-block" style="opacity:.4"></div></li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'schedule:task_management' %}">Tâches</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'sanctions:dashboard' %}">Amendes</a>
+                </li>
+                {% if user.role == 'RESPO' or user.is_superuser %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'accounts:user_list' %}">Utilisateurs</a>
+                </li>
+                {% endif %}
+                {% endif %}
+                <li class="nav-item"><div class="vr bg-secondary mx-2 d-none d-lg-block" style="opacity:.4"></div></li>
+            </ul>
+            <ul class="navbar-nav align-items-lg-center">
+                <li class="nav-item">
+                    <a class="nav-link text-warning fw-semibold" href="{% url 'accounts:profile' %}">
+                        {{ user.username }} — {{ user.points }} pts
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'accounts:logout' %}">Déconnexion</a>
+                </li>
+            </ul>
+            {% endif %}
+        </div>
+    </div>
+</nav>

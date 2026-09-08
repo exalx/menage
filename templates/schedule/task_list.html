@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — Ménage{% endblock %}
+{% block content %}
+
+<h4 class="mb-4">{{ title }}</h4>
+
+{% if tasks %}
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+    {% for task in tasks %}
+    <div class="col">
+        <div class="card h-100 shadow-sm" id="task-{{ task.id }}">
+            <div class="card-body">
+                <h6 class="card-title">{{ task.task.name }}</h6>
+                <p class="card-text text-muted small mb-2">
+                    {{ task.date|date:"l d/m/Y" }} &middot;
+                    {{ task.get_time_slot_display }}
+                </p>
+                <div class="d-flex gap-2 mb-2">
+                    <span class="badge bg-primary">{{ task.task.points_awarded }} pts</span>
+                    <span class="badge bg-secondary">{{ task.registrations.count }}/{{ task.task.recommended_people }} pers.</span>
+                    {% if view == 'not_full' %}
+                    <span class="badge bg-warning text-dark">{{ task.active_count }} actifs</span>
+                    {% endif %}
+                </div>
+                {% include 'schedule/partials/task_register_button.html' with scheduled_task=task registration=task.user_registration %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">Aucune tâche à afficher.</div>
+{% endif %}
+
+{% endblock %}

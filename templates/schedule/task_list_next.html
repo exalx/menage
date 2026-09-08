@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}Prochaines tâches{% endblock %}
+{% block content %}
+<h4 class="mb-3">Prochaines tâches</h4>
+
+{% if is_admin %}
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+        <a class="nav-link {% if tab == 'toutes' %}active{% endif %}" href="?tab=toutes">Toutes</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if tab == 'mes-taches' %}active{% endif %}" href="?tab=mes-taches">Mes tâches</a>
+    </li>
+</ul>
+{% endif %}
+
+{% if tab == 'toutes' and is_admin %}
+    {% if all_tasks %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr><th>Tâche</th><th>Date</th><th>Créneau</th><th>Pts</th><th>Inscrits</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for task in all_tasks %}
+                <tr>
+                    <td>{{ task.task.name }}</td>
+                    <td>{{ task.date|date:"d/m/Y" }}</td>
+                    <td>{{ task.get_time_slot_display }}</td>
+                    <td>{{ task.task.points_awarded }}</td>
+                    <td>
+                        {% for reg in task.registrations.all %}
+                        <span class="badge bg-primary me-1">
+                            {{ reg.user.username }}
+                            <form method="post" action="{% url 'schedule:remove_user_from_task' task.id reg.user.id %}"
+                                  class="d-inline">
+                                {% csrf_token %}
+                                <button class="btn btn-link p-0 text-white" style="font-size:.7rem;line-height:1"
+                                        onclick="return confirm('Retirer {{ reg.user.username }} ?')">&times;</button>
+                            </form>
+                        </span>
+                        {% endfor %}
+                    </td>
+                    <td>
+                        <form method="post" action="{% url 'schedule:delete_task' task.id %}"
+                              onsubmit="return confirm('Supprimer cette tâche planifiée ?')">
+                            {% csrf_token %}
+                            <button class="btn btn-danger btn-sm">×</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">Aucune tâche prochaine.</div>
+    {% endif %}
+
+{% else %}
+    {% if my_registrations %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr><th>Tâche</th><th>Date</th><th>Créneau</th><th>Pts attendus</th><th>Avec</th><th>Statut / Action</th></tr>
+            </thead>
+            <tbody>
+                {% for reg in my_registrations %}
+                <tr>
+                    <td>{{ reg.scheduled_task.task.name }}</td>
+                    <td>{{ reg.scheduled_task.date|date:"d/m/Y" }}</td>
+                    <td>{{ reg.scheduled_task.get_time_slot_display }}</td>
+                    <td>{{ reg.scheduled_task.task.points_awarded }}</td>
+                    <td>
+                        {% for other_reg in reg.scheduled_task.registrations.all %}
+                        {% if other_reg.user != request.user %}
+                        <span class="badge bg-secondary me-1">{{ other_reg.user.username }}</span>
+                        {% endif %}
+                        {% endfor %}
+                    </td>
+                    <td>
+                        {% if reg.scheduled_task.date <= today %}
+                            <span class="badge bg-warning text-dark">En attente de validation</span>
+                        {% elif reg.status == 'ASSIGNED' %}
+                            <form method="post" action="{% url 'schedule:unregister' reg.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{% url 'schedule:next' %}?tab=mes-taches">
+                                <button class="btn btn-warning btn-sm">Se désinscrire</button>
+                            </form>
+                        {% else %}
+                            <span class="badge bg-success">{{ reg.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">Vous n'avez pas de tâches à venir.</div>
+    {% endif %}
+{% endif %}
+
+{% endblock %}

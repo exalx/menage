@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Mon profil{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
+    <div>
+        <h4 class="mb-0">{{ user.get_full_name|default:user.username }}</h4>
+        <span class="text-muted small">{{ user.get_role_display }}</span>
+    </div>
+    <span class="badge bg-primary fs-5">{{ user.points }} pts</span>
+</div>
+
+<h6 class="mb-3">Dernières transactions</h6>
+{% if transactions %}
+<div class="table-responsive">
+    <table class="table table-sm table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Date</th>
+                <th>Montant</th>
+                <th>Raison</th>
+                <th>Note</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for tx in transactions %}
+            <tr>
+                <td>{{ tx.performed_at|date:"d/m/Y H:i" }}</td>
+                <td class="{% if tx.amount >= 0 %}text-success{% else %}text-danger{% endif %} fw-semibold">
+                    {% if tx.amount >= 0 %}+{% endif %}{{ tx.amount }}
+                </td>
+                <td>{{ tx.get_reason_display }}</td>
+                <td class="text-muted small">{{ tx.note }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">Aucune transaction.</div>
+{% endif %}
+
+{% endblock %}

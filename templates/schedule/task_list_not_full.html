@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Tâches incomplètes{% endblock %}
+{% block content %}
+<h4 class="mb-4">Tâches incomplètes</h4>
+
+{% if tasks %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Tâche</th>
+                <th>Date</th>
+                <th>Créneau</th>
+                <th>Actifs / Recommandés</th>
+                <th>Action</th>
+                {% if is_admin %}<th>Message WA</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for task in tasks %}
+            <tr>
+                <td>{{ task.task.name }}</td>
+                <td>{{ task.date|date:"d/m/Y" }}</td>
+                <td>{{ task.get_time_slot_display }}</td>
+                <td><span class="badge bg-warning text-dark">{{ task.active_count }} / {{ task.task.recommended_people }}</span></td>
+                <td>
+                    {% if task.user_registration and task.user_registration.status == 'ASSIGNED' %}
+                    {% if task.date > today %}
+                    <form method="post" action="{% url 'schedule:unregister' task.user_registration.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{% url 'schedule:not_full' %}">
+                        <button class="btn btn-warning btn-sm">Se désinscrire</button>
+                    </form>
+                    {% else %}
+                    <span class="badge bg-warning text-dark">En attente</span>
+                    {% endif %}
+                    {% elif not task.user_registration or task.user_registration.status == 'CANCELLED' %}
+                    <form method="post" action="{% url 'schedule:register' task.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{% url 'schedule:not_full' %}">
+                        <button class="btn btn-primary btn-sm">S'inscrire</button>
+                    </form>
+                    {% elif task.user_registration.status == 'VALIDATED' %}
+                    <span class="badge bg-success">Validé</span>
+                    {% endif %}
+                </td>
+                {% if is_admin %}
+                <td>
+                    {% with slow_names=slow_users|join:", " %}
+                    <button class="btn btn-outline-success btn-sm"
+                            onclick='copyWA(this)'
+                            data-wa="Salut tout le monde !&#10;Pour garder un BE propre pensez à vous inscrire ici :&#10;*{{ task.task.name }}*&#10;Date :&#10;*{{ task.date|date:'l d/m/Y' }} — {{ task.get_time_slot_display }}*&#10;{% if slow_users %}Notamment : {% for u in slow_users %}{{ u.first_name|default:u.username }}{% if not forloop.last %}, {% endif %}{% endfor %}, vous êtes en retard sur les points !{% else %}Pensez à vous inscrire !{% endif %}">
+                        📋 Copier
+                    </button>
+                    {% endwith %}
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">Toutes les tâches sont complètes.</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function copyWA(btn) {
+    const msg = btn.getAttribute('data-wa');
+    navigator.clipboard.writeText(msg).then(() => {
+        btn.textContent = '✓ Copié';
+        setTimeout(() => { btn.textContent = '📋 Copier'; }, 2000);
+    });
+}
+</script>
+{% endblock %}

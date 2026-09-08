@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Tâches{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">Tâches</h4>
+    <div class="d-flex gap-2">
+        <a href="{% url 'schedule:task_create' %}" class="btn btn-primary btn-sm">Nouvelle tâche</a>
+        <a href="{% url 'schedule:scheduled_task_create' %}" class="btn btn-outline-primary btn-sm">Tâche ponctuelle</a>
+        <a href="{% url 'schedule:scheduled_task_list' %}" class="btn btn-outline-secondary btn-sm">Voir planifiées</a>
+    </div>
+</div>
+
+{% if tasks %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Nom</th>
+                <th>Points</th>
+                <th>Personnes</th>
+                <th>Durée</th>
+                <th>Récurrences</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for task in tasks %}
+            <tr>
+                <td>{{ task.name }}</td>
+                <td>{{ task.points_awarded }}</td>
+                <td>{{ task.recommended_people }}</td>
+                <td>{{ task.estimated_duration }}</td>
+                <td>{{ task.recurrences.count }}</td>
+                <td class="d-flex gap-1">
+                    <a href="{% url 'schedule:task_edit' task.id %}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                    <a href="{% url 'schedule:task_recurrences' task.id %}" class="btn btn-sm btn-outline-secondary">Récurrences</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">Aucune tâche.</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Appliquer une amende — {{ target_user.username }}{% endblock %}
+{% block content %}
+
+<h4 class="mb-4">Amende — {{ target_user.get_full_name|default:target_user.username }}</h4>
+<p class="text-muted">Points actuels : <strong>{{ target_user.points }}</strong> &middot; Ratio : <strong>{{ target_user.ratio }}</strong></p>
+
+<form method="post" class="col-12 col-md-6">
+    {% csrf_token %}
+    <div class="mb-3">
+        <label class="form-label fw-semibold">Amende</label>
+        <select name="fine_id" class="form-select" required>
+            <option value="">-- Choisir --</option>
+            {% for fine in fines %}
+            <option value="{{ fine.id }}">{{ fine.name }} ({{ fine.recommended_points }} pts × ratio)</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label fw-semibold">Message pour l'utilisateur</label>
+        <textarea name="message" class="form-control" rows="3" required></textarea>
+    </div>
+    <button type="submit" class="btn btn-danger">Appliquer l'amende</button>
+    <a href="{% url 'sanctions:user_points' target_user.id %}" class="btn btn-secondary ms-2">Annuler</a>
+</form>
+
+{% endblock %}

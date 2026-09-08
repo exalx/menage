@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Utilisateurs{% endblock %}
+{% block content %}
+
+<h4 class="mb-4">Utilisateurs</h4>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle" id="user-table">
+        <thead class="table-dark">
+            <tr>
+                <th data-col="last_name" style="cursor:pointer">Nom ↕</th>
+                <th data-col="first_name" style="cursor:pointer">Prénom ↕</th>
+                <th data-col="username" style="cursor:pointer">Username ↕</th>
+                <th data-col="role" style="cursor:pointer">Rôle ↕</th>
+                <th data-col="ratio" style="cursor:pointer">Ratio ↕</th>
+                <th data-col="points" style="cursor:pointer">Points actuels ↕</th>
+                <th data-col="projected" style="cursor:pointer">Points prévisionnels ↕</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr data-last-name="{{ u.last_name|lower }}"
+                data-first-name="{{ u.first_name|lower }}"
+                data-username="{{ u.username|lower }}"
+                data-role="{{ u.role }}"
+                data-ratio="{{ u.ratio }}"
+                data-points="{{ u.points }}"
+                data-projected="{{ u.projected_points }}">
+                <td>{{ u.last_name|default:"—" }}</td>
+                <td>{{ u.first_name|default:"—" }}</td>
+                <td>{{ u.username }}</td>
+                <td><span class="badge bg-secondary">{{ u.get_role_display }}</span></td>
+                <td>{{ u.ratio }}</td>
+                <td>{{ u.points }}</td>
+                <td class="fw-semibold text-primary">{{ u.projected_points }}</td>
+                <td class="d-flex gap-1 flex-wrap">
+                    <a href="{% url 'accounts:user_edit' u.id %}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                    <a href="{% url 'sanctions:user_points' u.id %}" class="btn btn-sm btn-outline-secondary">Points</a>
+                    <a href="{% url 'sanctions:apply_fine' u.id %}" class="btn btn-sm btn-outline-danger">Amende</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    const table = document.getElementById('user-table');
+    const tbody = table.querySelector('tbody');
+    let sortCol = null, sortDir = 1;
+
+    table.querySelectorAll('th[data-col]').forEach(th => {
+        th.addEventListener('click', () => {
+            const col = th.dataset.col;
+            sortDir = (sortCol === col) ? -sortDir : 1;
+            sortCol = col;
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            rows.sort((a, b) => {
+                const av = a.dataset[col.replace('_', '')] || a.dataset[col] || '';
+                const bv = b.dataset[col.replace('_', '')] || b.dataset[col] || '';
+                const an = parseFloat(av), bn = parseFloat(bv);
+                if (!isNaN(an) && !isNaN(bn)) return (an - bn) * sortDir;
+                return av.localeCompare(bv) * sortDir;
+            });
+            rows.forEach(r => tbody.appendChild(r));
+        });
+    });
+})();
+</script>
+{% endblock %}

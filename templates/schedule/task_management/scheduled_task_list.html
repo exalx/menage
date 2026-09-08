@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Tâches planifiées{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">Tâches planifiées à venir</h4>
+    <a href="{% url 'schedule:task_management' %}" class="btn btn-outline-secondary btn-sm">&larr; Retour</a>
+</div>
+{% if tasks %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-dark">
+            <tr><th>Tâche</th><th>Date</th><th>Créneau</th><th>Type</th><th>Inscrits</th><th>Statut</th></tr>
+        </thead>
+        <tbody>
+            {% for task in tasks %}
+            <tr>
+                <td>{{ task.task.name }}</td>
+                <td>{{ task.date|date:"d/m/Y" }}</td>
+                <td>{{ task.get_time_slot_display }}</td>
+                <td>
+                    {% if task.is_punctual %}
+                    <span class="badge bg-info text-dark">Ponctuelle</span>
+                    {% else %}
+                    <span class="badge bg-secondary">Récurrente</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% for reg in task.registrations.all %}
+                    <span class="badge bg-primary me-1">{{ reg.user.username }}</span>
+                    {% empty %}—
+                    {% endfor %}
+                </td>
+                <td><span class="badge bg-{{ task.status|lower }}">{{ task.get_status_display }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">Aucune tâche planifiée à venir.</div>
+{% endif %}
+{% endblock %}

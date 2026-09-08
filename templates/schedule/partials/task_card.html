@@ -1,0 +1,49 @@
+{% load static %}
+{% with pending_count=task.registrations.all|length %}
+<div class="card card-body p-2 mb-1 small task-card {% if task.date <= today and task.registrations.all %}border-warning{% endif %}"
+     id="task-{{ task.id }}">
+
+    <div class="d-flex justify-content-between align-items-start gap-1">
+        <div class="fw-semibold" style="font-size:.8rem">{{ task.task.name }}</div>
+        {% if is_admin %}
+        <div class="d-flex gap-1 flex-shrink-0">
+            {% if task.date <= today %}
+            <form method="post" action="{% url 'schedule:auto_validate_task' task.id %}">
+                {% csrf_token %}
+                <button class="btn btn-success btn-sm p-0 px-1" title="Valider tous"
+                        hx-post="{% url 'schedule:auto_validate_task' task.id %}"
+                        hx-target="#task-{{ task.id }}"
+                        hx-swap="outerHTML"
+                        hx-include="this">✓</button>
+            </form>
+            {% endif %}
+            <form method="post" action="{% url 'schedule:delete_task' task.id %}">
+                {% csrf_token %}
+                <button class="btn btn-danger btn-sm p-0 px-1" title="Supprimer"
+                        hx-post="{% url 'schedule:delete_task' task.id %}"
+                        hx-target="#task-{{ task.id }}"
+                        hx-swap="outerHTML"
+                        hx-include="this"
+                        hx-confirm="Supprimer cette tâche ? Les points validés seront annulés.">×</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="text-muted" style="font-size:.7rem">{{ task.task.points_awarded }} pts &middot; {{ task.registrations.count }}/{{ task.task.recommended_people }}</div>
+
+    {% if task.registrations.all %}
+    <div class="text-muted" style="font-size:.65rem">
+        {% for reg in task.registrations.all %}
+        {% if reg.status != 'CANCELLED' %}
+        <span class="badge {% if reg.status == 'VALIDATED' %}bg-success{% else %}bg-primary{% endif %} me-1">
+            {{ reg.user.username }}
+        </span>
+        {% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% include 'schedule/partials/task_register_button.html' with scheduled_task=task registration=task.user_registration %}
+</div>
+{% endwith %}

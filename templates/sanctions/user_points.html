@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Points — {{ target_user.username }}{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h4 class="mb-0">{{ target_user.get_full_name|default:target_user.username }}</h4>
+        <span class="text-muted small">{{ target_user.get_role_display }} &middot; Ratio {{ target_user.ratio }}</span>
+    </div>
+    <div class="d-flex gap-2">
+        <span class="badge bg-primary fs-6">{{ target_user.points }} pts</span>
+        {% if user.role == 'RESPO' or user.role == 'POLICEMAN' or user.is_superuser %}
+        <a href="{% url 'sanctions:apply_fine' target_user.id %}" class="btn btn-danger btn-sm">Amende</a>
+        <a href="{% url 'sanctions:manual_adjust' target_user.id %}" class="btn btn-warning btn-sm">Ajuster</a>
+        {% endif %}
+    </div>
+</div>
+
+{% if transactions %}
+<div class="table-responsive">
+    <table class="table table-sm table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Date</th>
+                <th>Montant</th>
+                <th>Raison</th>
+                <th>Par</th>
+                <th>Note</th>
+                {% if user.role == 'RESPO' or user.is_superuser %}<th></th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for tx in transactions %}
+            <tr>
+                <td>{{ tx.performed_at|date:"d/m/Y H:i" }}</td>
+                <td class="{% if tx.amount >= 0 %}text-success{% else %}text-danger{% endif %} fw-semibold">
+                    {% if tx.amount >= 0 %}+{% endif %}{{ tx.amount }}
+                </td>
+                <td>{{ tx.get_reason_display }}</td>
+                <td>{{ tx.performed_by.username|default:"—" }}</td>
+                <td class="text-muted small">{{ tx.note }}</td>
+                {% if user.role == 'RESPO' or user.is_superuser %}
+                <td class="d-flex gap-1">
+                    <a href="{% url 'sanctions:edit_transaction' tx.id %}" class="btn btn-sm btn-outline-secondary">Modifier</a>
+                    <form method="post" action="{% url 'sanctions:delete_transaction' tx.id %}">
+                        {% csrf_token %}
+                        <button class="btn btn-sm btn-outline-danger"
+                                onclick="return confirm('Supprimer et inverser {{ tx.amount }} pts ?')">
+                            Supprimer
+                        </button>
+                    </form>
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">Aucune transaction.</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — Ménage{% endblock %}
+{% block content %}
+
+<h4 class="mb-4">{{ title }}</h4>
+
+{% if grouped_registrations %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Utilisateur</th>
+                <th>Tâche</th>
+                <th>Date</th>
+                <th>Créneau</th>
+                <th>Inscrit le</th>
+                <th>Points</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for group in grouped_registrations %}
+            {% for reg in group.regs %}
+            <tr class="{{ group.color }}">
+                <td>{{ reg.user.get_full_name|default:reg.user.username }}</td>
+                <td>{{ reg.scheduled_task.task.name }}</td>
+                <td>{{ reg.scheduled_task.date|date:"d/m/Y" }}</td>
+                <td>{{ reg.scheduled_task.get_time_slot_display }}</td>
+                <td>{{ reg.registered_at|date:"d/m H:i" }}</td>
+                <td>{{ reg.scheduled_task.task.points_awarded }}</td>
+                <td>
+                    <form method="post" action="{% url 'schedule:validate' reg.id %}" class="d-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{% url 'schedule:to_validate' %}">
+                        <input type="number" name="points_override" placeholder="pts"
+                               class="form-control form-control-sm d-inline-block" style="width:4.5rem">
+                        <button type="submit" class="btn btn-success btn-sm">Valider</button>
+                    </form>
+                    <form method="post" action="{% url 'schedule:cancel_registration' reg.id %}" class="d-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{% url 'schedule:to_validate' %}">
+                        <button type="submit" class="btn btn-danger btn-sm">Annuler</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">Aucune tâche en attente.</div>
+{% endif %}
+
+{% endblock %}

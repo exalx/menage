@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Ajustement de points — {{ target_user.username }}{% endblock %}
+{% block content %}
+
+<h4 class="mb-4">Ajustement — {{ target_user.get_full_name|default:target_user.username }}</h4>
+<p class="text-muted">Points actuels : <strong>{{ target_user.points }}</strong></p>
+
+<form method="post" class="col-12 col-md-6">
+    {% csrf_token %}
+    <div class="mb-3">
+        <label class="form-label fw-semibold">Montant (positif ou négatif)</label>
+        <input type="number" name="amount" class="form-control" required>
+        <div class="form-text">Ex: 10 pour ajouter, -5 pour retirer</div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label fw-semibold">Note</label>
+        <input type="text" name="note" class="form-control">
+    </div>
+    <button type="submit" class="btn btn-primary">Appliquer</button>
+    <a href="{% url 'sanctions:user_points' target_user.id %}" class="btn btn-secondary ms-2">Annuler</a>
+</form>
+
+{% endblock %}
