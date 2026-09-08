@@ -1,0 +1,177 @@
+/* === MÉNAGE — Swimming / Amundi palette === */
+
+:root {
+  --navy:       #00205B;
+  --blue-mid:   #0082CA;
+  --blue-light: #00B4D8;
+  --bg:         #F0F6FF;
+  --text:       #1A1A2E;
+
+  /* Bootstrap overrides */
+  --bs-primary:          #0082CA;
+  --bs-primary-rgb:      0, 130, 202;
+  --bs-body-bg:          #F0F6FF;
+  --bs-body-color:       #1A1A2E;
+  --bs-border-radius:    0.5rem;
+  --bs-border-radius-sm: 0.375rem;
+  --bs-border-radius-lg: 0.75rem;
+  --bs-link-color:       #0082CA;
+  --bs-link-hover-color: #00205B;
+}
+
+/* --- Body --- */
+body {
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+/* --- Navbar --- */
+.navbar.bg-dark,
+.navbar-dark.bg-dark {
+  background-color: var(--navy) !important;
+  border-bottom: 0.2rem solid var(--blue-light);
+  box-shadow: 0 0.125rem 0.5rem rgba(0, 32, 91, 0.25);
+}
+
+.navbar-brand {
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  color: #fff !important;
+}
+
+.navbar-dark .nav-link {
+  color: rgba(255, 255, 255, 0.75) !important;
+  transition: color 0.15s;
+}
+
+.navbar-dark .nav-link:hover,
+.navbar-dark .nav-link.active {
+  color: var(--blue-light) !important;
+}
+
+.navbar-dark .text-warning {
+  color: var(--blue-light) !important;
+}
+
+/* --- Cards --- */
+.card {
+  border: none;
+  border-radius: 0.625rem;
+  box-shadow: 0 0.125rem 0.875rem rgba(0, 32, 91, 0.09);
+}
+
+/* --- Login card gradient header --- */
+.login-card-header {
+  background: var(--navy);
+  border-radius: 0.625rem 0.625rem 0 0;
+  padding: 1.75rem 1.5rem 1.25rem;
+  text-align: center;
+  color: #fff;
+  margin: -1.5rem -1.5rem 1.25rem;
+}
+
+.login-card-header h4 {
+  margin: 0;
+  font-weight: 700;
+  color: #fff;
+}
+
+.login-card-header .subtitle {
+  font-size: 0.85rem;
+  opacity: 0.8;
+  margin-top: 0.25rem;
+}
+
+/* --- Buttons --- */
+.btn-primary {
+  background-color: var(--blue-mid);
+  border-color: var(--blue-mid);
+  font-weight: 500;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: var(--navy);
+  border-color: var(--navy);
+}
+
+.btn-outline-primary {
+  color: var(--blue-mid);
+  border-color: var(--blue-mid);
+}
+
+.btn-outline-primary:hover {
+  background-color: var(--blue-mid);
+  border-color: var(--blue-mid);
+  color: #fff;
+}
+
+/* --- Tables --- */
+.table thead.table-dark {
+  --bs-table-bg:           var(--navy);
+  --bs-table-color:        #fff;
+  --bs-table-border-color: rgba(0, 180, 216, 0.3);
+}
+
+.table-hover > tbody > tr:hover > * {
+  background-color: rgba(0, 180, 216, 0.07);
+}
+
+/* --- Form controls --- */
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--blue-mid);
+  box-shadow: 0 0 0 0.2rem rgba(0, 130, 202, 0.2);
+}
+
+/* --- Alerts --- */
+.alert-info {
+  background-color: rgba(0, 180, 216, 0.1);
+  border-color: rgba(0, 180, 216, 0.4);
+  color: #004f70;
+}
+
+/* --- Page headings --- */
+h4, h5, h6 {
+  color: var(--navy);
+  font-weight: 600;
+}
+
+/* --- Calendar --- */
+.calendar-table th,
+.calendar-table td {
+  min-width: 7rem;
+  vertical-align: top;
+  height: 1px; /* enables height:100% on flex children */
+}
+
+.calendar-table th:first-child {
+  min-width: 4.5rem;
+}
+
+.calendar-day-cell {
+  height: 100%;
+}
+
+.calendar-full-col {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.calendar-full-col .task-card {
+  flex: 1;
+}
+
+.task-card {
+  border-left: 0.2rem solid var(--blue-light);
+  background: #fff;
+  border-radius: 0.375rem;
+}
+
+/* --- Mobile --- */
+@media (max-width: 47.9375rem) {
+  .calendar-table {
+    font-size: 0.8rem;
+  }
+}
